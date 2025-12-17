@@ -23,7 +23,9 @@
 #include "Modules/ModuleConfiguration.h"
 
 #include "SDL_timer.h"
+#ifdef _WIN32
 #include <windows.h>
+#endif
 #include "Brofiler.h"
 
 #include "Utils/Leaks.h"
@@ -114,5 +116,15 @@ bool Application::CleanUp() {
 }
 
 void Application::RequestBrowser(char* url) {
+#ifdef _WIN32
 	ShellExecuteA(NULL, "open", url, NULL, NULL, SW_SHOWNORMAL);
+#elif defined(__APPLE__)
+	std::string command = "open ";
+	command += url;
+	system(command.c_str());
+#else
+	std::string command = "xdg-open ";
+	command += url;
+	system(command.c_str());
+#endif
 }

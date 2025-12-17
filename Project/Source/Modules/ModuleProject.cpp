@@ -14,6 +14,7 @@
 #include "Utils/FileDialog.h"
 #include "Scene.h"
 
+#ifdef _WIN32
 #include <Windows.h>
 #include <shellapi.h>
 #include <ObjIdl.h>
@@ -24,9 +25,15 @@
 #include "Utils/dte80a.tlh"
 #pragma warning(default : 4146)
 #pragma warning(default : 4278)
+#else
+#include <dlfcn.h>
+#include <unistd.h>
+#define HMODULE void*
+#endif
 
 #include "Utils/Leaks.h"
 
+#ifdef _WIN32
 EnvDTE::Process* FindVSProcess(DWORD targetPID) {
 	HRESULT hr;
 
@@ -356,6 +363,7 @@ static bool PDBReplace(const std::string& filename, const std::string& namePDB) 
 
 	return result;
 }
+#endif
 
 namespace Tesseract {
 	std::istream& getline(std::istream& is, std::string& t) {
@@ -394,9 +402,15 @@ bool ModuleProject::Init() {
 
 #if GAME
 	UnloadGameCodeDLL();
+#ifdef _WIN32
 	if (!LoadGameCodeDLL("Penteract.dll")) {
 		LOG("%s", GetLastErrorStdStr().c_str());
 	}
+#else
+	if (!LoadGameCodeDLL("Penteract.dylib")) {
+		LOG("Failed to load Penteract.dylib");
+	}
+#endif
 #else
 	LoadProject("Penteract/Penteract.sln");
 #endif
@@ -448,7 +462,7 @@ void ModuleProject::LoadProject(const char* path) {
 	}
 }
 
-void ModuleProject::CreateScript(std::string& name) {
+void ModuleProject::CreateScript(const std::string& name) {
 	Buffer<char> bufferHeader = App->files->Load("Templates/Header");
 	Buffer<char> bufferSource = App->files->Load("Templates/Source");
 
@@ -544,7 +558,7 @@ void ModuleProject::CreateBatches() {
 }
 
 void ModuleProject::CompileProject(Configuration config) {
-	if (IsDebuggerPresent()) {
+#ifdef _WIN32
 		DetachVS(true);
 	}
 
@@ -658,6 +672,7 @@ void ModuleProject::CompileProject(Configuration config) {
 	}
 
 	App->events->AddEvent(TesseractEventType::COMPILATION_FINISHED);
+#endif
 }
 
 bool ModuleProject::IsGameLoaded() const {
@@ -674,8 +689,11 @@ bool ModuleProject::LoadGameCodeDLL(const char* path) {
 		return false;
 	}
 
+#ifdef _WIN32
 	gameCodeDLL = LoadLibrary(path);
-
+#else
+	gameCodeDLL = dlopen(path, RTLD_NOW);
+#endif
 	return gameCodeDLL ? true : false;
 }
 
@@ -692,7 +710,11 @@ bool ModuleProject::UnloadGameCodeDLL() {
 		return false;
 	}
 
+#ifdef _WIN32
 	FreeLibrary(gameCodeDLL);
+#else
+	dlclose(gameCodeDLL);
+#endif
 
 	gameCodeDLL = nullptr;
 

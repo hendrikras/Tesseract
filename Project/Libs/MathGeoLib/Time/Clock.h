@@ -1,4 +1,4 @@
-/* Copyright 2010 Jukka Jylänki
+/* Copyright 2010 Jukka Jylï¿½nki
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
@@ -16,8 +16,10 @@
 /** @file Clock.h
 	@brief The Clock class. Supplies timing facilities. */
 
+#if defined(_WIN32)
 #define WIN32
 #include <Windows.h>
+#endif
 
 #ifdef __EMSCRIPTEN__
 

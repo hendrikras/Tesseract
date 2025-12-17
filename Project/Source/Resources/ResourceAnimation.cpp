@@ -35,7 +35,7 @@ void ResourceAnimation::Load() {
 
 
 			Buffer<char> name(sizeof(char) * (sizeName + 1));
-			memcpy_s(name.Data(), sizeof(char) * sizeName, cursor, sizeof(char) * sizeName);
+			memcpy(name.Data(), cursor, sizeof(char) * sizeName);
 			cursor += (FILENAME_MAX / 2) * sizeof(char);
 
 			name[sizeName] = '\0';

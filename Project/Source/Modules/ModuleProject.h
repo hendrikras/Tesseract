@@ -6,10 +6,14 @@
 
 class PropertyMap;
 
+#ifdef _WIN32
 #ifndef _WINDEF_
 struct HINSTANCE__; // Forward or never
 typedef HINSTANCE__* HINSTANCE;
 typedef HINSTANCE HMODULE;
+#endif
+#else
+typedef void* HMODULE;
 #endif
 
 enum class Configuration {
@@ -26,7 +30,7 @@ public:
 	bool CleanUp() override;
 	void ReceiveEvent(TesseractEvent& e) override; // Treats the events that is listening to.
 
-	void CreateScript(std::string& name);
+	void CreateScript(const std::string& name);
 	void CreateNewProject(const char* name, const char* path);
 	void LoadProject(const char* path);
 

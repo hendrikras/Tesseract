@@ -73,7 +73,7 @@ MemberType GetMemberTypeFromName(const char* name) {
 	} else if (strcmp(name, "Separator") == 0) {
 		return MemberType::SEPARATOR;
 	} else {
-		LOG("No member of name %s exists.", (unsigned) name);
+		LOG("No member of name %s exists.", name);
 		assert(false); // ERROR: Invalid name
 		return MemberType::UNKNOWN;
 	}

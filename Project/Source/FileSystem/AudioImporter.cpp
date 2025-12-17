@@ -12,6 +12,9 @@
 #include "Utils/FileDialog.h"
 #include "ImporterCommon.h"
 
+#ifndef _WIN32
+#define __int64 long long
+#endif
 #include <sndfile.h>
 
 #include "Utils/Leaks.h"

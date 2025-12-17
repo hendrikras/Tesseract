@@ -8,10 +8,13 @@
 * Author: https://gist.github.com/dougbinks
 */
 
+#ifdef _WIN32
 #include <windows.h>
 #include <shellapi.h>
 #include <WinUser.h>
+#endif
 #include <cstdint>
+#include <string>
 
 #define ICON_FA_LINK "\xef\x83\x81"	// U+f0c1
 
@@ -43,7 +46,17 @@ namespace ImGui
 		ImGui::PopStyleColor();
 		if (ImGui::IsItemHovered()) {
 
-			if (ImGui::IsMouseClicked(0)) ShellExecute(NULL, "open", URL_, NULL, NULL, SW_SHOWNORMAL);
+			if (ImGui::IsMouseClicked(0)) {
+#ifdef _WIN32
+				ShellExecute(NULL, "open", URL_, NULL, NULL, SW_SHOWNORMAL);
+#elif defined(__APPLE__)
+				std::string command = "open " + std::string(URL_);
+				system(command.c_str());
+#else
+				std::string command = "xdg-open " + std::string(URL_);
+				system(command.c_str());
+#endif
+			}
 			AddUnderLine(ImGui::GetStyle().Colors[ImGuiCol_UrlText]);
 			ImGui::SetTooltip(ICON_FA_LINK "  Open in browser\n%s", URL_);
 		}

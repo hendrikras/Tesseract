@@ -4,6 +4,8 @@
 /* do nothing. */
 #elif defined(_MSC_VER)
 #define TESSERACT_ENGINE_API __declspec(dllexport)
+#else
+#define TESSERACT_ENGINE_API
 #endif
 
 // Enums -----------
@@ -14,6 +16,7 @@ enum class UpdateStatus {
 };
 
 // Constants -----------
+#define TITLE "Tesseract Engine"
 #define DEGTORAD 0.01745329251f
 #define RADTODEG 1.0f / DEGTORAD
 
@@ -66,7 +69,11 @@ enum class UpdateStatus {
 #define CONFIGURATION_FILE_NAME "config.json"
 
 // Configuration -----------
+#ifdef __APPLE__
+#define GLSL_VERSION "#version 330"  // macOS OpenGL 3.3 Core profile (supports layout qualifiers)
+#else
 #define GLSL_VERSION "#version 460"
+#endif
 #define MAX_SCENE_COMPONENTS 10000
 #define MAX_LIGHTS 1000
 #define GRID_FRUSTUM_WORK_GROUP_SIZE 16
@@ -98,6 +105,22 @@ enum class UpdateStatus {
 // Defer calls the given code at the end of the scope. Useful for freeing resources.
 // Important: End of scope is not end of function. Be careful when using it inside loops.
 // Usage: DEFER{ statements; };
+#include <stdio.h>
+#include <string>
+
+#if defined(_WIN32)
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
+#if defined(_MSC_VER)
+#define DEPRECATED __declspec(deprecated)
+#else
+#define DEPRECATED __attribute__((deprecated))
+#endif
+
+#define CAP(n) ((n <= 0.0f) ? n = 0.0f : (n >= 1.0f) ? n = 1.0f \
+
 #ifndef DEFER
 struct defer_dummy {};
 

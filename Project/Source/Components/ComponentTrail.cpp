@@ -47,7 +47,6 @@ void ComponentTrail::Init() {
 	if (!gradient) gradient = new ImGradient();
 	if (!trail) trail = new Trail();
 	trail->Init();
-	trail->mainPosition = &GetOwner().GetComponent<ComponentTransform>()->GetPosition();
 	trail->gradient = gradient;
 	trail->draggingGradient = draggingGradient;
 	trail->selectedGradient = selectedGradient;
@@ -55,7 +54,6 @@ void ComponentTrail::Init() {
 
 void ComponentTrail::Update() {
 	trail->Update(GetOwner().GetComponent<ComponentTransform>()->GetPosition());
-	trail->mainPosition = &GetOwner().GetComponent<ComponentTransform>()->GetPosition();
 }
 
 void ComponentTrail::OnEditorUpdate() {
@@ -113,7 +111,7 @@ void ComponentTrail::Save(JsonValue jComponent) const {
 
 		color++;
 	}
-	jComponent[JSON_TAG_NUMBER_COLORS] = trail->gradient->getMarks().size();
+	jComponent[JSON_TAG_NUMBER_COLORS] = (unsigned int) trail->gradient->getMarks().size();
 
 	jComponent[JSON_TAG_TEXTURE_TEXTUREID] = trail->textureID;
 	JsonValue jFlip = jComponent[JSON_TAG_FLIP_TEXTURE];

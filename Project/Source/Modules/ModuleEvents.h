@@ -3,7 +3,7 @@
 #include "TesseractEvent.h"
 #include "Modules/Module.h"
 
-#include <concurrent_queue.h>
+#include "Utils/ConcurrentQueue.h"
 #include <vector>
 #include <unordered_map>
 
@@ -29,6 +29,6 @@ private:
 	void ProcessEvent(TesseractEvent& e);
 
 private:
-	concurrency::concurrent_queue<TesseractEvent> eventQueue;
+	Tesseract::ConcurrentQueue<TesseractEvent> eventQueue;
 	std::vector<Module*> observerArray[(int) TesseractEventType::COUNT];
 };

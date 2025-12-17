@@ -26,7 +26,7 @@ public:
 
 	bool SaveToFile(const char* filePath);
 
-	void Init(std::string& mName, UID mAnimationUID = 0, unsigned int mBeginIndex = 0, unsigned int mEndIndex = 0, bool mLoop = false, float mSpeed = 1.0f, UID mid = 0);
+	void Init(const std::string& mName, UID mAnimationUID = 0, unsigned int mBeginIndex = 0, unsigned int mEndIndex = 0, bool mLoop = false, float mSpeed = 1.0f, UID mid = 0);
 
 	void SetBeginIndex(unsigned int index);
 	void SetEndIndex(unsigned int index);

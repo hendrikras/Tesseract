@@ -761,7 +761,7 @@ void NavMesh::Load(Buffer<char>& buffer) {
 		memset(data, 0, tileHeader.dataSize);
 
 		unsigned int _dataSize = sizeof(unsigned char) * tileHeader.dataSize;
-		memcpy_s(data, _dataSize, cursor, _dataSize); // IMPORTANT! DO NOT FREE DATA NOW BECAUSE IT WILL BE RELEASED WHEN CLOSING THE APPLICATION.
+		memcpy(data, cursor, _dataSize); // IMPORTANT! DO NOT FREE DATA NOW BECAUSE IT WILL BE RELEASED WHEN CLOSING THE APPLICATION.
 		cursor += _dataSize;
 
 		dtCompressedTileRef tile = 0;
@@ -841,7 +841,7 @@ Buffer<char> NavMesh::Save() {
 		cursor += sizeof(TileCacheTileHeader);
 
 		unsigned int _dataSize = sizeof(unsigned char) * tile->dataSize;
-		memcpy_s(cursor, _dataSize, tile->data, _dataSize);
+		memcpy(cursor, tile->data, _dataSize);
 		cursor += _dataSize;
 	}
 

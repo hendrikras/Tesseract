@@ -13,7 +13,9 @@
 #include "Utils/FileUtils.h"
 #include "ImporterCommon.h"
 
+#ifndef NO_COMPRESSONATOR
 #include "compressonator.h"
+#endif
 #include "IL/il.h"
 #include "IL/ilu.h"
 #include "GL/glew.h"
@@ -30,6 +32,13 @@
 Buffer<unsigned char> CompressTexture(TextureCompression compression, int width, int height, const unsigned char* data) {
 	Buffer<unsigned char> compressedData;
 
+	// Always return uncompressed on platforms without Compressonator
+#ifdef NO_COMPRESSONATOR
+	(void)compression; // Unused on this platform
+	compressedData.Allocate(width * height * 4);
+	memcpy(compressedData.Data(), data, compressedData.Size());
+	return compressedData;
+#else
 	if (compression == TextureCompression::NONE) {
 		compressedData.Allocate(width * height * 4);
 		memcpy(compressedData.Data(), data, compressedData.Size());
@@ -88,6 +97,7 @@ Buffer<unsigned char> CompressTexture(TextureCompression compression, int width,
 	}
 
 	return compressedData;
+#endif
 }
 
 void TextureImportOptions::ShowImportOptions() {

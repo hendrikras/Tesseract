@@ -386,7 +386,7 @@ static char* parsb__list_add(parsb__list* list, const char* name, const char* va
 #endif
 
 	if (name) {
-		list->names[list->count] = _strdup(name);
+		list->names[list->count] = strdup(name);
 	} else {
 		list->names[list->count] = 0;
 	}

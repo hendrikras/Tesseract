@@ -64,7 +64,7 @@ private:
 	void LoadImportOptions(std::unique_ptr<ImportOptions>& importOptions, const char* filePath);
 
 public:
-	concurrency::concurrent_queue<std::string> assetsToReimport;
+	Tesseract::ConcurrentQueue<std::string> assetsToReimport;
 
 private:
 	std::mutex resourcesMutex;

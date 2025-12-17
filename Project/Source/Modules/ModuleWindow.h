@@ -18,6 +18,9 @@ enum class WindowMode {
 
 class ModuleWindow : public Module {
 public:
+	ModuleWindow();
+	~ModuleWindow();
+
 	// ------- Core Functions ------ //
 	bool Init() override;
 	bool CleanUp() override;

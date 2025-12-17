@@ -20,6 +20,24 @@ subject to the following restrictions:
 #include "btQuaternion.h"
 #include <stdio.h>
 
+// Forward declarations for serialization structures
+struct btMatrix3x3FloatData;
+struct btMatrix3x3DoubleData;// Forward declarations for serialization structures
+struct btMatrix3x3FloatData;
+struct btMatrix3x3DoubleData;// Forward declarations for serialization structures
+struct btMatrix3x3FloatData;
+struct btMatrix3x3DoubleData;// Forward declarations for serialization structures
+struct btMatrix3x3FloatData;
+struct btMatrix3x3DoubleData;// Forward declarations for serialization structures
+struct btMatrix3x3FloatData;
+struct btMatrix3x3DoubleData;// Forward declarations for serialization structures
+struct btMatrix3x3FloatData;
+struct btMatrix3x3DoubleData;// Forward declarations for serialization structures
+struct btMatrix3x3FloatData;
+struct btMatrix3x3DoubleData;// Forward declarations for serialization structures
+struct btMatrix3x3FloatData;
+struct btMatrix3x3DoubleData;
+
 #ifdef BT_USE_SSE
 //const __m128 ATTRIBUTE_ALIGNED16(v2220) = {2.0f, 2.0f, 2.0f, 0.0f};
 //const __m128 ATTRIBUTE_ALIGNED16(vMPPP) = {-0.0f, +0.0f, +0.0f, +0.0f};
@@ -781,27 +799,27 @@ btMatrix3x3::operator*=(const btMatrix3x3& m)
     mv2 = _mm_and_ps(m[2].mVec128, btvFFF0fMask); 
     
     // rv0
-    rv00 = bt_splat_ps(rv02, 0);
-    rv01 = bt_splat_ps(rv02, 1);
-    rv02 = bt_splat_ps(rv02, 2);
+    rv00 = _mm_shuffle_ps(rv02, rv02, 0x00);
+    rv01 = _mm_shuffle_ps(rv02, rv02, 0x11);
+    rv02 = _mm_shuffle_ps(rv02, rv02, 0x22);
     
     rv00 = _mm_mul_ps(rv00, mv0);
     rv01 = _mm_mul_ps(rv01, mv1);
     rv02 = _mm_mul_ps(rv02, mv2);
     
     // rv1
-    rv10 = bt_splat_ps(rv12, 0);
-    rv11 = bt_splat_ps(rv12, 1);
-    rv12 = bt_splat_ps(rv12, 2);
+    rv10 = _mm_shuffle_ps(rv12, rv12, 0x00);
+    rv11 = _mm_shuffle_ps(rv12, rv12, 0x11);
+    rv12 = _mm_shuffle_ps(rv12, rv12, 0x22);
     
     rv10 = _mm_mul_ps(rv10, mv0);
     rv11 = _mm_mul_ps(rv11, mv1);
     rv12 = _mm_mul_ps(rv12, mv2);
     
     // rv2
-    rv20 = bt_splat_ps(rv22, 0);
-    rv21 = bt_splat_ps(rv22, 1);
-    rv22 = bt_splat_ps(rv22, 2);
+    rv20 = _mm_shuffle_ps(rv22, rv22, 0x00);
+    rv21 = _mm_shuffle_ps(rv22, rv22, 0x11);
+    rv22 = _mm_shuffle_ps(rv22, rv22, 0x22);
     
     rv20 = _mm_mul_ps(rv20, mv0);
     rv21 = _mm_mul_ps(rv21, mv1);
@@ -875,27 +893,27 @@ btMatrix3x3::operator+=(const btMatrix3x3& m)
 	return *this;
 }
 
-SIMD_FORCE_INLINE btMatrix3x3
-operator*(const btMatrix3x3& m, const btScalar & k)
-{
-#if (defined (BT_USE_SSE_IN_API) && defined (BT_USE_SSE))
-    __m128 vk = bt_splat_ps(_mm_load_ss((float *)&k), 0x80);
-    return btMatrix3x3(
-                _mm_mul_ps(m[0].mVec128, vk), 
-                _mm_mul_ps(m[1].mVec128, vk), 
-                _mm_mul_ps(m[2].mVec128, vk)); 
-#elif defined(BT_USE_NEON)
-    return btMatrix3x3(
-                vmulq_n_f32(m[0].mVec128, k),
-                vmulq_n_f32(m[1].mVec128, k),
-                vmulq_n_f32(m[2].mVec128, k)); 
-#else
-	return btMatrix3x3(
-		m[0].x()*k,m[0].y()*k,m[0].z()*k,
-		m[1].x()*k,m[1].y()*k,m[1].z()*k,
-		m[2].x()*k,m[2].y()*k,m[2].z()*k);
+// SIMD_FORCE_INLINE btMatrix3x3
+// operator*(const btMatrix3x3& m, const btScalar & k)
+// {
+#if 0 // DISABLED: #if (defined (BT_USE_SSE_IN_API) && defined (BT_USE_SSE))
+// #if 0 // DISABLED:     __m128 vk = _mm_shuffle_ps(_mm_load_ss((float *)&k), 0x80);
+// #if 0 // DISABLED:     return btMatrix3x3(
+// #if 0 // DISABLED:                 _mm_mul_ps(m[0].mVec128, vk), 
+// #if 0 // DISABLED:                 _mm_mul_ps(m[1].mVec128, vk), 
+// #if 0 // DISABLED:                 _mm_mul_ps(m[2].mVec128, vk)); 
+// #if 0 // DISABLED: #elif defined(BT_USE_NEON)
+// #if 0 // DISABLED:     return btMatrix3x3(
+#/ // #if 0 // DISABLED:                 vmulq_n_f32(m[0].mVec128, k),
+//                 vmulq_n_f32(m[1].mVec128, k),
+//                 vmulq_n_f32(m[2].mVec128, k)); 
+// #else
+// 	return btMatrix3x3(
+// 		m[0].x()*k,m[0].y()*k,m[0].z()*k,
+// 		m[1].x()*k,m[1].y()*k,m[1].z()*k,
+// 		m[2].x()*k,m[2].y()*k,m[2].z()*k);
 #endif
-}
+// }
 
 SIMD_FORCE_INLINE btMatrix3x3 
 operator+(const btMatrix3x3& m1, const btMatrix3x3& m2)
@@ -1181,9 +1199,9 @@ operator*(const btVector3& v, const btMatrix3x3& m)
 
     const __m128 vv = v.mVec128;
 
-    __m128 c0 = bt_splat_ps( vv, 0);
-    __m128 c1 = bt_splat_ps( vv, 1);
-    __m128 c2 = bt_splat_ps( vv, 2);
+    __m128 c0 = _mm_shuffle_ps( vv, vv, 0);
+    __m128 c1 = _mm_shuffle_ps( vv, vv, 1);
+    __m128 c2 = _mm_shuffle_ps( vv, vv, 2);
 
     c0 = _mm_mul_ps(c0, _mm_and_ps(m[0].mVec128, btvFFF0fMask) );
     c1 = _mm_mul_ps(c1, _mm_and_ps(m[1].mVec128, btvFFF0fMask) );
@@ -1225,9 +1243,9 @@ operator*(const btMatrix3x3& m1, const btMatrix3x3& m2)
     
     __m128 m2v = _mm_and_ps(m2[0].mVec128, btvFFF0fMask);
     
-    __m128 c0 = bt_splat_ps( m10, 0);
-    __m128 c1 = bt_splat_ps( m11, 0);
-    __m128 c2 = bt_splat_ps( m12, 0);
+    __m128 c0 = _mm_shuffle_ps( m10, m10, 0);
+    __m128 c1 = _mm_shuffle_ps( m11, m11, 0);
+    __m128 c2 = _mm_shuffle_ps( m12, m12, 0);
     
     c0 = _mm_mul_ps(c0, m2v);
     c1 = _mm_mul_ps(c1, m2v);
@@ -1235,9 +1253,9 @@ operator*(const btMatrix3x3& m1, const btMatrix3x3& m2)
     
     m2v = _mm_and_ps(m2[1].mVec128, btvFFF0fMask);
     
-    __m128 c0_1 = bt_splat_ps( m10, 1);
-    __m128 c1_1 = bt_splat_ps( m11, 1);
-    __m128 c2_1 = bt_splat_ps( m12, 1);
+    __m128 c0_1 = _mm_shuffle_ps( m10, m10, 1);
+    __m128 c1_1 = _mm_shuffle_ps( m11, m11, 1);
+    __m128 c2_1 = _mm_shuffle_ps( m12, m12, 1);
     
     c0_1 = _mm_mul_ps(c0_1, m2v);
     c1_1 = _mm_mul_ps(c1_1, m2v);
@@ -1249,9 +1267,9 @@ operator*(const btMatrix3x3& m1, const btMatrix3x3& m2)
     c1 = _mm_add_ps(c1, c1_1);
     c2 = _mm_add_ps(c2, c2_1);
     
-    m10 = bt_splat_ps( m10, 2);
-    m11 = bt_splat_ps( m11, 2);
-    m12 = bt_splat_ps( m12, 2);
+    m10 = _mm_shuffle_ps( m10, m10, 2);
+    m11 = _mm_shuffle_ps( m11, m11, 2);
+    m12 = _mm_shuffle_ps( m12, m12, 2);
     
     m10 = _mm_mul_ps(m10, m2v);
     m11 = _mm_mul_ps(m11, m2v);

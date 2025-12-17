@@ -93,7 +93,7 @@ struct CheckFinishInterpolation {
 
 bool AnimationController::UpdateTransitions(std::list<AnimationInterpolation>& animationInterpolations, std::unordered_map<UID, float>& currentTimeStates, const float time) {
 	bool finished = false;
-	for (auto& interpolation = animationInterpolations.begin(); interpolation != animationInterpolations.end(); ++interpolation) {
+	for (auto interpolation = animationInterpolations.begin(); interpolation != animationInterpolations.end(); ++interpolation) {
 		ResourceClip* clip = App->resources->GetResource<ResourceClip>((*interpolation).state->clipUid);
 		if (!clip) {
 			return false;

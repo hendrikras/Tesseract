@@ -51,9 +51,9 @@ class ModulePhysics : public Module {
 public:
 	// ------- Core Functions ------ //
 	bool Init() override;
-	UpdateStatus PreUpdate();
-	UpdateStatus Update();
-	bool CleanUp();
+	UpdateStatus PreUpdate() override;
+	UpdateStatus Update() override;
+	bool CleanUp() override;
 
 	// -- Add/Remove Sphere Body --- //
 	void CreateSphereRigidbody(ComponentSphereCollider* sphereCollider);

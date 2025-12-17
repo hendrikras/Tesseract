@@ -6,13 +6,28 @@
 #include "IconsForkAwesome.h"
 #include "Math/MathFunc.h"
 #include <algorithm>
-#include <windows.h>
 #include <vector>
 #include <string.h>
 #include <fstream>
 #include <filesystem>
 
-#include "Utils/Leaks.h"
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <unistd.h>
+#include <dirent.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <limits.h>
+#include <libgen.h>
+#endif
+
+// Platform-specific path separator
+#ifdef _WIN32
+#define PATH_SEP "\\"
+#else
+#define PATH_SEP "/"
+#endif
 
 struct FileDialogContext {
 	std::string workingDirectory_ = "";
@@ -34,9 +49,16 @@ void FileDialog::CreateContext() {
 	RELEASE(fileDialogContext);
 	fileDialogContext = new FileDialogContext();
 
+#ifdef _WIN32
 	TCHAR NPath[MAX_PATH];
 	GetCurrentDirectory(MAX_PATH, NPath);
 	fileDialogContext->workingDirectory_ = NPath;
+#else
+	char NPath[PATH_MAX];
+	if (getcwd(NPath, sizeof(NPath)) != nullptr) {
+		fileDialogContext->workingDirectory_ = NPath;
+	}
+#endif
 }
 
 void FileDialog::DestroyContext() {
@@ -48,11 +70,19 @@ void FileDialog::Init(const std::string& title, bool saveMode, AllowedExtensions
 	if (fileDialogContext->workingDirectory_ == "") {
 		sprintf(fileDialogContext->currentSelectedPath_, GetAbsolutePath(".").c_str());
 	} else {
+#ifdef _WIN32
 		sprintf(fileDialogContext->currentSelectedPath_, (fileDialogContext->workingDirectory_ + ((specificPath!=nullptr) ? (std::string("\\") + specificPath) : "")).c_str());
+#else
+		sprintf(fileDialogContext->currentSelectedPath_, (fileDialogContext->workingDirectory_ + ((specificPath!=nullptr) ? (std::string("/") + specificPath) : "")).c_str());
+#endif
 			
 	}
 	fileDialogContext->saveMode_ = saveMode;
+#ifdef _WIN32
 	fileDialogContext->currentDrive_ = std::string() + fileDialogContext->currentSelectedPath_[0] + ":";
+#else
+	fileDialogContext->currentDrive_ = "/"; // On Unix-like systems, root is "/"
+#endif
 	fileDialogContext->ext_ = ext;
 	fileDialogContext->override_ = false;
 	memset(fileDialogContext->fileName_, 0, FILENAME_MAX);
@@ -120,7 +150,7 @@ bool FileDialog::OpenDialog(const std::string& title, std::string& selectedPath)
 		ImGui::BeginChild("FileExplorer", ImVec2(0, -reserveHeight), true);
 		for (std::string& file : GetFilesInFolder(fileDialogContext->currentSelectedPath_, fileDialogContext->ext_)) {
 			std::string icon = ICON_FK_FILE;
-			std::string absoluteFilePath = std::string(fileDialogContext->currentSelectedPath_) + "\\" + file;
+			std::string absoluteFilePath = std::string(fileDialogContext->currentSelectedPath_) + PATH_SEP + file;
 			bool isDirectory = IsDirectory(absoluteFilePath.c_str());
 			if (isDirectory) icon = ICON_FK_FOLDER;
 
@@ -162,7 +192,7 @@ bool FileDialog::OpenDialog(const std::string& title, std::string& selectedPath)
 		//Buttons
 		ImGui::SameLine(ImGui::GetWindowWidth() - 120);
 		if (ImGui::Button((fileDialogContext->saveMode_) ? "Save" : "Accept", ImVec2(50, 20))) {
-			selectedPath = (fileDialogContext->saveMode_) ? std::string(fileDialogContext->currentSelectedPath_) + "\\" + std::string(fileDialogContext->fileName_) : fileDialogContext->selectedPath_;
+			selectedPath = (fileDialogContext->saveMode_) ? std::string(fileDialogContext->currentSelectedPath_) + PATH_SEP + std::string(fileDialogContext->fileName_) : fileDialogContext->selectedPath_;
 
 			if (!fileDialogContext->saveMode_ || !Exists(selectedPath.c_str())) {
 				ImGui::CloseCurrentPopup();
@@ -189,13 +219,20 @@ bool FileDialog::OpenDialog(const std::string& title, std::string& selectedPath)
 }
 
 bool FileDialog::IsDirectory(const char* path) {
+#ifdef _WIN32
 	DWORD ftyp = GetFileAttributesA(path);
 	return ftyp & FILE_ATTRIBUTE_DIRECTORY;
+#else
+	struct stat statbuf;
+	if (stat(path, &statbuf) != 0) return false;
+	return S_ISDIR(statbuf.st_mode);
+#endif
 }
 
 std::vector<std::string> FileDialog::GetDrives() {
-	DWORD mask = GetLogicalDrives();
 	std::vector<std::string> drives;
+#ifdef _WIN32
+	DWORD mask = GetLogicalDrives();
 	for (int i = 0; i < 26; ++i) {
 		if (!(mask & (1 << i))) continue;
 
@@ -203,6 +240,17 @@ std::vector<std::string> FileDialog::GetDrives() {
 		std::string drive = std::string() + letter + ":";
 		drives.push_back(drive);
 	}
+#else
+	// On Unix-like systems, we just have root
+	drives.push_back("/");
+	// Optionally add common mount points
+	if (std::filesystem::exists("/Volumes")) {
+		drives.push_back("/Volumes");
+	}
+	if (std::filesystem::exists(std::string(getenv("HOME") ? getenv("HOME") : ""))) {
+		drives.push_back(getenv("HOME"));
+	}
+#endif
 
 	return drives;
 }
@@ -218,13 +266,15 @@ std::vector<std::string> FileDialog::GetFileExtensions(AllowedExtensionsFlag ext
 }
 
 std::vector<std::string> FileDialog::GetFilesInFolder(const char* folderPath, AllowedExtensionsFlag extFilter) {
-	std::string folderPathEx = std::string(folderPath) + "\\*";
 	std::vector<std::string> filePaths;
+	bool filter = (extFilter != AllowedExtensionsFlag::ALL);
+	std::vector<std::string> allowedExt = GetFileExtensions(extFilter);
+
+#ifdef _WIN32
+	std::string folderPathEx = std::string(folderPath) + "\\*";
 	WIN32_FIND_DATA data;
 	HANDLE handle = FindFirstFile(folderPathEx.c_str(), &data);
 	if (handle == INVALID_HANDLE_VALUE) return filePaths;
-	bool filter = (extFilter != AllowedExtensionsFlag::ALL);
-	std::vector<std::string> allowedExt = GetFileExtensions(extFilter);
 
 	while (FindNextFile(handle, &data)) {
 		if (IsDirectory((std::string(folderPath) + "\\" + data.cFileName).c_str()) || (!filter) || (std::find(allowedExt.begin(), allowedExt.end(), GetFileExtension(data.cFileName)) != allowedExt.end())) {
@@ -233,6 +283,21 @@ std::vector<std::string> FileDialog::GetFilesInFolder(const char* folderPath, Al
 	};
 
 	FindClose(handle);
+#else
+	DIR* dir = opendir(folderPath);
+	if (dir == nullptr) return filePaths;
+
+	struct dirent* entry;
+	while ((entry = readdir(dir)) != nullptr) {
+		std::string fullPath = std::string(folderPath) + "/" + entry->d_name;
+		if (IsDirectory(fullPath.c_str()) || (!filter) || (std::find(allowedExt.begin(), allowedExt.end(), GetFileExtension(entry->d_name)) != allowedExt.end())) {
+			filePaths.push_back(entry->d_name);
+		}
+	}
+
+	closedir(dir);
+#endif
+
 	return filePaths;
 }
 
@@ -292,9 +357,17 @@ std::string FileDialog::GetFileFolder(const char* filePath) {
 }
 
 std::string FileDialog::GetAbsolutePath(const char* filePath) {
+#ifdef _WIN32
 	char buff[FILENAME_MAX];
 	GetModuleFileName(NULL, buff, FILENAME_MAX);
 	return std::string(buff) + filePath;
+#else
+	char buff[PATH_MAX];
+	if (realpath(filePath, buff) != nullptr) {
+		return std::string(buff);
+	}
+	return std::string(filePath);
+#endif
 }
 
 std::string FileDialog::GetRelativePath(const char* filePath) {
@@ -311,5 +384,9 @@ inline bool FileDialog::Exists(const char* filePath) {
 }
 
 void FileDialog::Copy(const char* path, const char* newPath) {
+#ifdef _WIN32
 	CopyFile(path, newPath, false);
+#else
+	std::filesystem::copy(path, newPath, std::filesystem::copy_options::overwrite_existing);
+#endif
 }

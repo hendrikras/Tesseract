@@ -155,7 +155,7 @@ void ModuleResources::ReceiveEvent(TesseractEvent& e) {
 	} else if (e.type == TesseractEventType::DESTROY_RESOURCE) {
 		UID id = e.Get<DestroyResourceStruct>().resourceId;
 		resourcesMutex.lock();
-		auto& it = resources.find(id);
+		auto it = resources.find(id);
 		std::unique_ptr<Resource> resource = nullptr;
 		if (it != resources.end()) {
 			resource.swap(it->second);
@@ -444,7 +444,7 @@ void ModuleResources::CheckForNewAssetsRecursive(const char* path, AssetCache& a
 			assetCache.foldersMap[filePath] = &parentFolder.folders.back();
 			CheckForNewAssetsRecursive(filePath.c_str(), assetCache, parentFolder.folders.back());
 		} else if (extension != META_EXTENSION) {
-			std::list<UID>& resourceIds = ImportAssetResources(filePath.c_str());
+			std::list<UID> resourceIds = ImportAssetResources(filePath.c_str());
 			if (!resourceIds.empty()) {
 				AssetFile assetFile(filePath.c_str());
 				assetFile.resourceIds = std::move(resourceIds);
@@ -576,7 +576,7 @@ void ModuleResources::LoadResource(Resource* resource) {
 	std::string resourceMetaFile = resource->GetResourceFilePath() + META_EXTENSION;
 	Buffer<char> buffer = App->files->Load(resourceMetaFile.c_str());
 	if (buffer.Size() == 0) {
-		LOG("Error loading meta file path %s", resourceMetaFile);
+		LOG("Error loading meta file path %s", resourceMetaFile.c_str());
 		resourceMetaLoaded = false;
 	}
 

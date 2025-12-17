@@ -22,7 +22,7 @@
 #include "Components/UI/ComponentSlider.h"
 #include "Components/UI/ComponentProgressBar.h"
 #include "Components/UI/ComponentBoundingBox2D.h"
-#include "Components/ComponentSkybox.h"
+#include "Components/ComponentSkyBox.h"
 #include "Components/ComponentTrail.h"
 #include "Components/ComponentParticleSystem.h"
 #include "Components/ComponentScript.h"

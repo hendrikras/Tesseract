@@ -224,7 +224,7 @@ void ComponentScript::OnEditorUpdate() {
 			case MemberType::SEPARATOR: {
 				ImGui::Text("");
 				ImGui::Separator();
-				ImGui::TextColored(App->editor->memberSeparatorTextColor, member.name.c_str());
+				ImGui::TextColored(App->editor->memberSeparatorTextColor, "%s", member.name.c_str());
 				ImGui::Text("");
 				break;
 			}

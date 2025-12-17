@@ -296,7 +296,7 @@ void GameObject::Load(JsonValue jGameObject) {
 	UID newId = jGameObject[JSON_TAG_ID];
 	scene->gameObjects.ChangeKey(id, newId);
 	id = newId;
-	name = jGameObject[JSON_TAG_NAME];
+	name = static_cast<std::string>(jGameObject[JSON_TAG_NAME]);
 	active = jGameObject[JSON_TAG_ACTIVE];
 	isStatic = jGameObject[JSON_TAG_STATIC];
 	activeInHierarchy = jGameObject[JSON_TAG_ACTIVEINHIERARCHY];
@@ -384,7 +384,7 @@ void GameObject::SavePrefab(JsonValue jGameObject) {
 }
 
 void GameObject::LoadPrefab(JsonValue jGameObject) {
-	name = jGameObject[JSON_TAG_NAME];
+	name = static_cast<std::string>(jGameObject[JSON_TAG_NAME]);
 	active = jGameObject[JSON_TAG_ACTIVE];
 	mask.bitMask = jGameObject[JSON_TAG_MASK];
 

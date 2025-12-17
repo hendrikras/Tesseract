@@ -6,8 +6,8 @@
 
 #include "Utils/Leaks.h"
 
-static std::random_device random;
-static std::mt19937_64 mersenneTwister(random());
+static std::random_device rd;
+static std::mt19937_64 mersenneTwister(rd());
 static std::uniform_int_distribution<UID> distribution;
 static std::uniform_int_distribution<UID> distribution_hex(0, 15);
 static std::uniform_int_distribution<UID> distribution_hex_2(8, 11);

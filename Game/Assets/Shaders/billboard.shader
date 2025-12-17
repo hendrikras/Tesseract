@@ -62,15 +62,14 @@ void main()
 	u = X / Xtiles;
 	v = Y / Ytiles;
 	
-	outColor = SRGBA(inputColor) * (hasDiffuseMap * SRGBA(texture2D(diffuseMap,  vec2(u, v)) * vec4(intensity.r, intensity.g, intensity.b, 1.0)) + (1 - hasDiffuseMap));
+	outColor = SRGBA(inputColor) * (hasDiffuseMap * SRGBA(texture(diffuseMap,  vec2(u, v)) * vec4(intensity.r, intensity.g, intensity.b, 1.0)) + (1 - hasDiffuseMap));
 	
 	if (isSoft == 1) {
 		vec2 screenUV = gl_FragCoord.xy / vec2(textureSize(depths, 0));
-		float sceneDepth = LinearizeDepth(texture2D(depths, screenUV).r);
+		float sceneDepth = LinearizeDepth(texture(depths, screenUV).r);
 		float fragDepth = LinearizeDepth(gl_FragCoord.z);
 		float depthDelta = sceneDepth - fragDepth;
 		float opacity = smoothstep(0.0, 1.0, depthDelta / softRange);
 		outColor *= vec4(vec3((1 - transparent) * opacity + transparent), transparent * opacity + (1 - transparent));
 	}
 }
-

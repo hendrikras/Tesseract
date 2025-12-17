@@ -87,7 +87,7 @@ void main()
 	
 	if (isSoft == 1) {
 		vec2 screenUV = gl_FragCoord.xy / vec2(textureSize(depths, 0));
-		float sceneDepth = LinearizeDepth(texture2D(depths, screenUV).r);
+		float sceneDepth = LinearizeDepth(texture(depths, screenUV).r);
 		float fragDepth = LinearizeDepth(gl_FragCoord.z);
 		float depthDelta = sceneDepth - fragDepth;
 		float opacity = smoothstep(0.0, 1.0, depthDelta / softRange);

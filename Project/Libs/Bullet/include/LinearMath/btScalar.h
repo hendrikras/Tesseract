@@ -109,6 +109,7 @@ inline int	btGetVersion()
 	#else//_MSC_VER
 		#include <assert.h>
 		#define btAssert assert
+		#define btAssertConst btAssert
 	#endif//_MSC_VER
 #else
 		#define btAssert(x)
@@ -228,8 +229,10 @@ inline int	btGetVersion()
 	#else//defined (__i386__) || defined (__x86_64__)
 		#define btAssert assert
 	#endif//defined (__i386__) || defined (__x86_64__)
+    #define btAssertConst btAssert
 	#else//defined(DEBUG) || defined (_DEBUG)
 		#define btAssert(x)
+        #define btAssertConst(x)
 	#endif//defined(DEBUG) || defined (_DEBUG)
 
 	//btFullAssert is optional, slows down a lot

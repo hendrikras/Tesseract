@@ -6,6 +6,8 @@
 
 #include "Utils/Leaks.h"
 
+
+
 const char* GetComponentTypeName(ComponentType type) {
 	switch (type) {
 	case ComponentType::TRANSFORM:
@@ -145,7 +147,7 @@ ComponentType GetComponentTypeFromName(const char* name) {
 	} else if (strcmp(name, "Video") == 0) {
 		return ComponentType::VIDEO;
 	} else {
-		LOG("No component of name %s exists.", (unsigned) name);
+		LOG("No component of name %s exists.", name);
 		assert(false); // ERROR: Invalid name
 		return ComponentType::UNKNOWN;
 	}

@@ -46,7 +46,7 @@ public:
 	ComponentView(const std::vector<Component*>& components__)
 		: components(components__) {}
 
-	typename Iterator begin() const {
+	Iterator begin() const {
 		std::vector<Component*>::const_iterator it = components.begin();
 		while (it != components.end() && (*it)->GetType() != T::staticType) {
 			++it;
@@ -54,7 +54,7 @@ public:
 		return Iterator(*this, it);
 	}
 
-	typename Iterator end() const {
+	Iterator end() const {
 		return Iterator(*this, components.end());
 	}
 

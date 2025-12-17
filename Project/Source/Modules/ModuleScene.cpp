@@ -51,7 +51,9 @@
 #include "rapidjson/reader.h"
 #include "rapidjson/error/en.h"
 #include <string>
+#ifdef _WIN32
 #include <Windows.h>
+#endif
 #include <array>
 
 #include "Brofiler.h"

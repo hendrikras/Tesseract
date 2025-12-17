@@ -18,7 +18,7 @@ public:
 
 	void SetLocalBoundingBox(const AABB2D& boundingBox);
 	void CalculateWorldBoundingBox(bool force = false);
-	void DrawGizmos();
+	void DrawGizmos() override;
 	void Invalidate();
 	const AABB2D& GetWorldAABB() const;
 

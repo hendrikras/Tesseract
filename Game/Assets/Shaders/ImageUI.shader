@@ -29,5 +29,5 @@ out vec4 outColor;
 
 void main()
 {	
-	outColor = (hasDiffuse * SRGBA(texture2D(diffuse, uv0 * tiling + offset)) + 1 - hasDiffuse) * SRGBA(inputColor);
+	outColor = (hasDiffuse * SRGBA(texture(diffuse, uv0 * tiling + offset)) + 1 - hasDiffuse) * SRGBA(inputColor);
 }

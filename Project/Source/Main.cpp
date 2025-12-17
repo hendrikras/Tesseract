@@ -2,17 +2,30 @@
 #include "Application.h"
 #include "Utils/Logging.h"
 
-#include "SDL.h"
+#if defined(_WIN32)
 #include <stdlib.h>
-#include "Brofiler.h"
+#endif
+
+#include <SDL.h>
+
+#ifdef _WIN32
+#pragma comment(lib, "Libs/SDL/lib/x64/SDL2.lib")
+#endif
 
 #include "Utils/Leaks.h"
 
+#ifndef _WIN32
+#define USE_PROFILER 0
+#endif
+#include "Brofiler.h"
+
+#ifdef _WIN32
 // Use discrete GPU by default.
 extern "C" {
 __declspec(dllexport) unsigned long NvOptimusEnablement = 0x00000001;
 __declspec(dllexport) unsigned long AmdPowerXpressRequestHighPerformance = 0x00000001;
 }
+#endif
 
 enum class MainState {
 	CREATION,
@@ -91,13 +104,14 @@ int main(int argc, char** argv) {
 			}
 			state = MainState::EXIT;
 			break;
+		case MainState::EXIT:
+			break;
 		}
 	}
 
-	LOG("Bye :)\n");
+	LOG("Exiting %s", TITLE);
 
-	RELEASE(App);
-	RELEASE(logger);
+	delete App;
 
 #ifdef _DEBUG
 	_CrtMemDumpAllObjectsSince(&memState);

@@ -22,7 +22,7 @@ namespace ImGui {
 
 template<typename T>
 inline void ImGui::ResourceSlot(const char* label, UID* target, std::function<void()> oldCallBack, std::function<void()> newCallBack) {
-	ImGui::Text(label);
+	ImGui::Text("%s", label);
 
 	if (ImGui::BeginTable(label, 2)) {
 		ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthFixed, 32);
@@ -58,7 +58,7 @@ inline void ImGui::ResourceSlot(const char* label, UID* target, std::function<vo
 		}
 
 		std::string resourceNameLabel = std::string("Name: ") + resourceName;
-		ImGui::Text(resourceNameLabel.c_str());
+		ImGui::Text("%s", resourceNameLabel.c_str());
 
 		std::string removeButton = std::string(ICON_FA_TIMES "##") + label;
 		if (ImGui::Button(removeButton.c_str())) {
@@ -78,7 +78,7 @@ inline void ImGui::ResourceSlot(const char* label, UID* target, std::function<vo
 
 template<>
 inline void ImGui::ResourceSlot<ResourceTexture>(const char* label, UID* target, std::function<void()> oldCallBack, std::function<void()> newCallBack) {
-	ImGui::Text(label);
+	ImGui::Text("%s", label);
 
 	if (ImGui::BeginTable(label, 2)) {
 		ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthFixed, 32);
@@ -87,7 +87,7 @@ inline void ImGui::ResourceSlot<ResourceTexture>(const char* label, UID* target,
 		ImGui::BeginChildFrame(ImGui::GetID(target), ImVec2(32, 32));
 		ResourceTexture* resource = App->resources->GetResource<ResourceTexture>(*target);
 		if (resource) {
-			ImTextureID texId = (ImTextureID) resource->glTexture;
+			ImTextureID texId = (ImTextureID)(intptr_t) resource->glTexture;
 			ImGui::Image(texId, ImGui::GetContentRegionAvail(), ImVec2(0, 1), ImVec2(1, 0));
 		}
 		ImGui::EndChildFrame();
@@ -118,7 +118,7 @@ inline void ImGui::ResourceSlot<ResourceTexture>(const char* label, UID* target,
 		}
 
 		std::string resourceNameLabel = std::string("Name: ") + resourceName;
-		ImGui::Text(resourceNameLabel.c_str());
+		ImGui::Text("%s", resourceNameLabel.c_str());
 
 		std::string removeButton = std::string(ICON_FA_TIMES "##") + label;
 		if (ImGui::Button(removeButton.c_str())) {
@@ -138,7 +138,7 @@ inline void ImGui::ResourceSlot<ResourceTexture>(const char* label, UID* target,
 
 template<>
 inline void ImGui::ResourceSlot<ResourceScene>(const char* label, UID* target, std::function<void()> oldCallBack, std::function<void()> newCallBack) {
-	ImGui::Text(label);
+	ImGui::Text("%s", label);
 
 	if (ImGui::BeginTable(label, 2)) {
 		ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthFixed, 32);
@@ -172,7 +172,7 @@ inline void ImGui::ResourceSlot<ResourceScene>(const char* label, UID* target, s
 		}
 
 		std::string resourceNameLabel = std::string("Name: ") + resourceName;
-		ImGui::Text(resourceNameLabel.c_str());
+		ImGui::Text("%s", resourceNameLabel.c_str());
 
 		std::string removeButton = std::string(ICON_FA_TIMES "##") + label;
 		if (ImGui::Button(removeButton.c_str())) {

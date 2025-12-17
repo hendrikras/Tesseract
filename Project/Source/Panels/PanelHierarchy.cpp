@@ -51,7 +51,7 @@ void PanelHierarchy::UpdateHierarchyNode(GameObject* gameObject) {
 	const std::vector<GameObject*>& children = gameObject->GetChildren();
 
 	char label[160];
-	sprintf_s(label, "%s###%p", gameObject->name.c_str(), gameObject);
+	snprintf(label, 160, "%s###%p", gameObject->name.c_str(), gameObject);
 
 	ImGuiTreeNodeFlags baseFlags = ImGuiTreeNodeFlags_OpenOnArrow;
 	ImGuiTreeNodeFlags flags = baseFlags;

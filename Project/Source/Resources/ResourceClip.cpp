@@ -52,7 +52,7 @@ void ResourceClip::Load() {
 	}
 	JsonValue jStateMachine(document, document);
 
-	name = jStateMachine[JSON_TAG_NAME];
+	name = static_cast<std::string>(jStateMachine[JSON_TAG_NAME]);
 	animationUID = jStateMachine[JSON_TAG_ANIMATION_UID];
 	endIndex = jStateMachine[JSON_TAG_END_INDEX];
 	beginIndex = jStateMachine[JSON_TAG_BEGIN_INDEX];
@@ -97,7 +97,7 @@ void ResourceClip::GetInfoJson() {
 	}
 	JsonValue jStateMachine(document, document);
 
-	name = jStateMachine[JSON_TAG_NAME];
+	name = static_cast<std::string>(jStateMachine[JSON_TAG_NAME]);
 	animationUID = jStateMachine[JSON_TAG_ANIMATION_UID];
 	endIndex = jStateMachine[JSON_TAG_END_INDEX];
 	beginIndex = jStateMachine[JSON_TAG_BEGIN_INDEX];
@@ -130,7 +130,7 @@ void ResourceClip::OnEditorUpdate() {
 	}
 
 	char nameClip[100];
-	sprintf_s(nameClip, 100, "%s", name.c_str());
+	snprintf(nameClip, 100, "%s", name.c_str());
 	if (ImGui::InputText("Clip Name##clip_name", nameClip, 100)) {
 		name = nameClip;
 	}
@@ -158,7 +158,7 @@ void ResourceClip::OnEditorUpdate() {
 	ImGui::DragScalar("KeyFrame", ImGuiDataType_U32, &newKeyFrameEditor);
 
 	char newNameEvent[100];
-	sprintf_s(newNameEvent, 100, "%s", newNameEditor.c_str());
+	snprintf(newNameEvent, 100, "%s", newNameEditor.c_str());
 	if (ImGui::InputText("##newEventClip_name", newNameEvent, 100)) {
 		newNameEditor = newNameEvent;
 	}
@@ -173,11 +173,11 @@ void ResourceClip::OnEditorUpdate() {
 		ImGui::TextColored(App->editor->textColor, "KeyFrame %d", element.first);
 
 		char nameEvent[100];
-		sprintf_s(nameEvent, 100, "%s", element.second.name.c_str());
+		snprintf(nameEvent, 100, "%s", element.second.name.c_str());
 
 		char label[100];
 		std::string labelString = "##eventClip_name" + std::to_string(element.first);
-		sprintf_s(label, 100, "%s", labelString.c_str());
+		snprintf(label, 100, "%s", labelString.c_str());
 
 		if (ImGui::InputText(label, nameEvent, 100)) {
 			element.second.name = nameEvent;
@@ -242,7 +242,7 @@ bool ResourceClip::SaveToFile(const char* filePath) {
 	return true;
 }
 
-void ResourceClip::Init(std::string& mName, UID mAnimationUID, unsigned int mBeginIndex, unsigned int mEndIndex, bool mLoop, float mSpeed, UID mid) {
+void ResourceClip::Init(const std::string& mName, UID mAnimationUID, unsigned int mBeginIndex, unsigned int mEndIndex, bool mLoop, float mSpeed, UID mid) {
 	name = mName;
 	animationUID = mAnimationUID;
 	loop = mLoop;

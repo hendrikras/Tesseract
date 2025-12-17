@@ -161,8 +161,8 @@ void ComponentVideo::Draw(ComponentTransform2D* transform) {
 	glUseProgram(imageUIProgram->program);
 
 	float4x4 modelMatrix = transform->GetGlobalScaledMatrix();
-	float4x4& proj = App->camera->GetProjectionMatrix();
-	float4x4& view = App->camera->GetViewMatrix();
+	float4x4 proj = App->camera->GetProjectionMatrix();
+	float4x4 view = App->camera->GetViewMatrix();
 
 	if (App->userInterface->IsUsing2D()) {
 		proj = float4x4::D3DOrthoProjLH(-1, 1, App->renderer->GetViewportSize().x, App->renderer->GetViewportSize().y); //near plane. far plane, screen width, screen height

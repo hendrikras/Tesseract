@@ -830,7 +830,7 @@ void ComponentParticleSystem::OnEditorUpdate() {
 			ImGui::TextWrapped("Size:");
 			ImGui::SameLine();
 			ImGui::TextWrapped("%i x %i", width, height);
-			ImGui::Image((void*) textureResource->glTexture, ImVec2(200, 200));
+			ImGui::Image((void*)(intptr_t) textureResource->glTexture, ImVec2(200, 200));
 			ImGui::NewLine();
 		}
 
@@ -845,7 +845,7 @@ void ComponentParticleSystem::OnEditorUpdate() {
 			ImGui::TextWrapped("Size:");
 			ImGui::SameLine();
 			ImGui::TextWrapped("%d x %d", width, height);
-			ImGui::Image((void*) trailTextureResource->glTexture, ImVec2(200, 200));
+			ImGui::Image((void*)(intptr_t) trailTextureResource->glTexture, ImVec2(200, 200));
 			ImGui::NewLine();
 		}
 	}
@@ -867,11 +867,11 @@ void ComponentParticleSystem::OnEditorUpdate() {
 				for (int i = 0; i < 8; ++i) {
 					ImGui::NewLine();
 				}
-				char name[10];
+				char name[20];
 				if (isEmitterDurationCE) {
-					sprintf_s(name, 10, "%.1f sec", duration);
+					sprintf(name, "%.1f sec", duration);
 				} else {
-					sprintf_s(name, 10, "lifetime");
+					sprintf(name, "lifetime");
 				}
 				ImGui::SetNextItemWidth(40);
 				ImGui::Text(name);
@@ -1273,7 +1273,7 @@ void ComponentParticleSystem::Save(JsonValue jComponent) const {
 
 		color++;
 	}
-	jComponent[JSON_TAG_NUMBER_COLORS] = gradient->getMarks().size();
+	jComponent[JSON_TAG_NUMBER_COLORS] = (unsigned int) gradient->getMarks().size();
 
 	// Texture Sheet Animation
 	jComponent[JSON_TAG_YTILES] = Ytiles;
@@ -1340,7 +1340,7 @@ void ComponentParticleSystem::Save(JsonValue jComponent) const {
 
 		trailColor++;
 	}
-	jComponent[JSON_TAG_NUMBER_COLORS_TRAIL] = gradientTrail->getMarks().size();
+	jComponent[JSON_TAG_NUMBER_COLORS_TRAIL] = (unsigned int) gradientTrail->getMarks().size();
 
 	// Sub Emitters
 	int num = 0;
@@ -1393,7 +1393,7 @@ void ComponentParticleSystem::Save(JsonValue jComponent) const {
 
 		lightsColor++;
 	}
-	jComponent[JSON_TAG_LIGHTS_NUMBER_COLORS] = gradientLight->getMarks().size();
+	jComponent[JSON_TAG_LIGHTS_NUMBER_COLORS] = (unsigned int) gradientLight->getMarks().size();
 
 	jComponent[JSON_TAG_LIGHTS_MAX_LIGHTS] = maxLights;
 }
@@ -2108,12 +2108,12 @@ void ComponentParticleSystem::Draw() {
 			}
 
 			float4x4 modelMatrix = float4x4::FromTRS(globalPosition, newModelMatrix.RotatePart() * float3x3::FromQuat(currentParticle.rotation), currentParticle.scale);
-			float4x4* view = &App->camera->GetViewMatrix();
-			float4x4* proj = &App->camera->GetProjectionMatrix();
+			float4x4 view = App->camera->GetViewMatrix();
+			float4x4 proj = App->camera->GetProjectionMatrix();
 
 			glUniformMatrix4fv(program->modelLocation, 1, GL_TRUE, modelMatrix.ptr());
-			glUniformMatrix4fv(program->viewLocation, 1, GL_TRUE, view->ptr());
-			glUniformMatrix4fv(program->projLocation, 1, GL_TRUE, proj->ptr());
+			glUniformMatrix4fv(program->viewLocation, 1, GL_TRUE, view.ptr());
+			glUniformMatrix4fv(program->projLocation, 1, GL_TRUE, proj.ptr());
 
 			float4 color = float4::one;
 			if (colorOverLifetime) {
@@ -2175,8 +2175,8 @@ void ComponentParticleSystem::ImGuiParticlesEffect() {
 
 	float particlesData = ChildParticlesInfo();
 
-	char particlesSpawned[10];
-	sprintf_s(particlesSpawned, 10, "%.1f", particlesData);
+	char particlesSpawned[20];
+	sprintf(particlesSpawned, "%.1f", particlesData);
 	ImGui::Text("Particles: ");
 	ImGui::SameLine();
 	ImGui::TextColored(App->editor->textColor, particlesSpawned);

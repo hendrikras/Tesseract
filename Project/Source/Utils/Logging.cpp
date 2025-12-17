@@ -1,6 +1,8 @@
 #include "Logging.h"
 
+#ifdef _WIN32
 #include <windows.h>
+#endif
 
 #include "Leaks.h"
 
@@ -9,10 +11,14 @@ void Logger::Log(const char file[], int line, const char* format, ...) {
 	logMessageQueueMutex.lock();
 	va_list ap;
 	va_start(ap, format);
-	vsprintf_s(tmpString, 4096, format, ap);
+	vsnprintf(tmpString, 4096, format, ap);
 	va_end(ap);
-	sprintf_s(tmpString2, 4096, "%s(%d) : %s\n", file, line, tmpString);
+	snprintf(tmpString2, 4096, "%s(%d) : %s\n", file, line, tmpString);
+#ifdef _WIN32
 	OutputDebugString(tmpString2);
+#endif
+	// Also print to stderr for debugging
+	fprintf(stderr, "%s", tmpString2);
 	logMessageQueue.push(tmpString2);
 	logMessageQueueMutex.unlock();
 }

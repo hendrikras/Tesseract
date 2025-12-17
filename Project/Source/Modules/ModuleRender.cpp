@@ -117,8 +117,8 @@ static const float cubeVertices[108] = {
 	1.0f, -1.0f,  1.0f
 }; // clang-format on
 
-#if _DEBUG
-static void __stdcall OurOpenGLErrorFunction(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam) {
+#if _DEBUG && !defined(__APPLE__)
+static void GLAPIENTRY OurOpenGLErrorFunction(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam) {
 	const char *tmpSource = "", *tmpType = "", *tmpSeverity = "";
 	switch (source) {
 	case GL_DEBUG_SOURCE_API:
@@ -196,6 +196,16 @@ bool ModuleRender::Init() {
 	LOG("Creating Renderer context");
 
 	context = SDL_GL_CreateContext(App->window->window);
+	if (context == NULL) {
+		LOG("ERROR: Failed to create OpenGL context: %s", SDL_GetError());
+		return false;
+	}
+	
+	// Make the context current
+	if (SDL_GL_MakeCurrent(App->window->window, context) != 0) {
+		LOG("ERROR: Failed to make OpenGL context current: %s", SDL_GetError());
+		return false;
+	}
 
 	GLenum err = glewInit();
 	LOG("Using Glew %s", glewGetString(GLEW_VERSION));
@@ -206,13 +216,15 @@ bool ModuleRender::Init() {
 	glEnable(GL_MULTISAMPLE);
 	glFrontFace(GL_CCW);
 
-#if _DEBUG
+#if _DEBUG && !defined(__APPLE__)
 	glEnable(GL_DEBUG_OUTPUT);
 	glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
 	glDebugMessageCallback(&OurOpenGLErrorFunction, nullptr);
 	glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, true);
 #endif
 
+#ifndef __APPLE__
+	// SSBOs require OpenGL 4.3+ (not available on macOS)
 	glGenBuffers(1, &lightTileFrustumsStorageBuffer);
 	glGenBuffers(1, &lightsStorageBuffer);
 	glGenBuffers(1, &lightIndicesCountStorageBufferOpaque);
@@ -221,6 +233,7 @@ bool ModuleRender::Init() {
 	glGenBuffers(1, &lightIndicesCountStorageBufferTransparent);
 	glGenBuffers(1, &lightIndicesStorageBufferTransparent);
 	glGenBuffers(1, &lightTilesStorageBufferTransparent);
+#endif
 
 	depthMapStaticTextures.resize(MAX_NUMBER_OF_CASCADES);
 	depthMapDynamicTextures.resize(MAX_NUMBER_OF_CASCADES);
@@ -261,7 +274,8 @@ bool ModuleRender::Init() {
 	glGenFramebuffers(12, bloomBlurFramebuffers);
 	glGenFramebuffers(5, bloomCombineFramebuffers);
 
-	// Initialize light storage buffers
+#ifndef __APPLE__
+	// Initialize light storage buffers (SSBOs require OpenGL 4.3+)
 	glBindBuffer(GL_SHADER_STORAGE_BUFFER, lightsStorageBuffer);
 	glBufferData(GL_SHADER_STORAGE_BUFFER, MAX_LIGHTS * sizeof(Light), nullptr, GL_DYNAMIC_DRAW);
 
@@ -270,6 +284,7 @@ bool ModuleRender::Init() {
 
 	glBindBuffer(GL_SHADER_STORAGE_BUFFER, lightIndicesCountStorageBufferTransparent);
 	glBufferData(GL_SHADER_STORAGE_BUFFER, sizeof(unsigned), nullptr, GL_DYNAMIC_DRAW);
+#endif
 
 	// Create Unit Cube VAO
 	glGenVertexArrays(1, &cubeVAO);
@@ -1368,6 +1383,11 @@ void ModuleRender::ComputeBloomGaussianKernel() {
 }
 
 void ModuleRender::ComputeLightTileFrustums() {
+#ifdef __APPLE__
+	// Compute shaders and SSBOs require OpenGL 4.3+ (not available on macOS)
+	lightTilesComputed = true;
+	return;
+#else
 	if (lightTilesComputed) return;
 
 	lightTilesPerRow = CeilInt(viewportSize.x / LIGHT_TILE_SIZE);
@@ -1406,6 +1426,7 @@ void ModuleRender::ComputeLightTileFrustums() {
 	glDispatchCompute(tileGroupsPerRow, tileGroupsPerColumn, 1);
 
 	lightTilesComputed = true;
+#endif
 }
 
 void ModuleRender::SetVSync(bool vsync) {
@@ -1688,6 +1709,10 @@ void ModuleRender::SetPerspectiveRender() {
 }
 
 void ModuleRender::FillLightTiles() {
+#ifdef __APPLE__
+	// Compute shaders and SSBOs require OpenGL 4.3+ (not available on macOS)
+	return;
+#else
 	Scene* scene = App->scene->scene;
 
 	// Update lights
@@ -1754,6 +1779,7 @@ void ModuleRender::FillLightTiles() {
 	glUniform1i(lightCullingCompute->depthsLocation, 0);
 
 	glDispatchCompute(lightTilesPerRow, lightTilesPerColumn, 1);
+#endif
 }
 
 const float2 ModuleRender::GetViewportSize() {

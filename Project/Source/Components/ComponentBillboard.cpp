@@ -246,7 +246,7 @@ void ComponentBillboard::Save(JsonValue jComponent) const {
 
 		color++;
 	}
-	jComponent[JSON_TAG_NUMBER_COLORS] = gradient->getMarks().size();
+	jComponent[JSON_TAG_NUMBER_COLORS] = (unsigned int) gradient->getMarks().size();
 }
 
 void ComponentBillboard::Init() {
@@ -329,8 +329,8 @@ void ComponentBillboard::Draw() {
 	float3 scale = transform->GetGlobalScale();
 
 	Frustum* frustum = App->camera->GetActiveCamera()->GetFrustum();
-	float4x4* proj = &App->camera->GetProjectionMatrix();
-	float4x4* view = &App->camera->GetViewMatrix();
+	float4x4 proj = App->camera->GetProjectionMatrix();
+	float4x4 view = App->camera->GetViewMatrix();
 
 	float4x4 newModelMatrix;
 
@@ -377,8 +377,8 @@ void ComponentBillboard::Draw() {
 	}
 
 	glUniformMatrix4fv(program->modelLocation, 1, GL_TRUE, newModelMatrix.ptr());
-	glUniformMatrix4fv(program->viewLocation, 1, GL_TRUE, view->ptr());
-	glUniformMatrix4fv(program->projLocation, 1, GL_TRUE, proj->ptr());
+	glUniformMatrix4fv(program->viewLocation, 1, GL_TRUE, view.ptr());
+	glUniformMatrix4fv(program->projLocation, 1, GL_TRUE, proj.ptr());
 
 	float4 color = float4::one;
 	if (colorOverLifetime) {

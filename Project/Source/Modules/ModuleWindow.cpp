@@ -2,16 +2,20 @@
 
 #include "Application.h"
 #include "Utils/Logging.h"
+#include "TesseractEvent.h"
 #include "Modules/ModuleEvents.h"
-#include "Modules/ModuleScene.h"
+#include "Modules/ModuleResources.h"
 #include "Resources/ResourceTexture.h"
-
-#include "SDL.h"
-#include "SDL_image.h"
-#include "Scene.h"
+#include <SDL.h>
 #include "GL/glew.h"
 
-#include "Utils/Leaks.h"
+#if defined(_WIN32)
+#include <windows.h>
+#endif
+
+ModuleWindow::ModuleWindow() {}
+
+ModuleWindow::~ModuleWindow() {}
 
 bool ModuleWindow::Init() {
 	LOG("Init SDL window & surface");
@@ -21,9 +25,18 @@ bool ModuleWindow::Init() {
 		return false;
 	}
 
+	// Set OpenGL attributes BEFORE creating window
+#ifdef __APPLE__
+	// macOS supports OpenGL 3.2+ Core profile
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG);
+#else
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4); // desired version
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_COMPATIBILITY);
+#endif
 
 	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
@@ -35,6 +48,8 @@ bool ModuleWindow::Init() {
 	flags |= SDL_WINDOW_RESIZABLE;
 #endif
 
+	LOG("Creating window with flags: 0x%X (SDL_WINDOW_OPENGL=0x%X)", flags, SDL_WINDOW_OPENGL);
+
 	SDL_DisplayMode desktopDisplayMode;
 	SDL_GetDesktopDisplayMode(0, &desktopDisplayMode);
 	window = SDL_CreateWindow(App->appName, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, desktopDisplayMode.w - 100, desktopDisplayMode.h - 100, flags);
@@ -42,8 +57,16 @@ bool ModuleWindow::Init() {
 		LOG("Window could not be created! SDL_Error: %s\n", SDL_GetError());
 		return false;
 	}
+	
+	// Verify window was created with OpenGL
+	Uint32 windowFlags = SDL_GetWindowFlags(window);
+	LOG("Window created. Actual flags: 0x%X (has OpenGL: %s)", windowFlags, (windowFlags & SDL_WINDOW_OPENGL) ? "YES" : "NO");
 
-	surface = SDL_GetWindowSurface(window);
+	// NOTE: Do NOT call SDL_GetWindowSurface() on an OpenGL window!
+	// SDL documentation states: "You may not combine this with 3D or the rendering API on this window."
+	// Calling SDL_GetWindowSurface() will make the window incompatible with OpenGL.
+	// surface = SDL_GetWindowSurface(window);
+	surface = nullptr;  // Not used with OpenGL rendering
 
 	// Create a list with all the available display modes
 	int displayModeNum = SDL_GetNumDisplayModes(SDL_GetWindowDisplayIndex(window));
@@ -154,8 +177,10 @@ void ModuleWindow::SetCursor(UID cursorID, int widthCursor, int heightCursor) {
 	// From glTexture to SDL_Surface
 	int w = 0;
 	int h = 0;
-	glGetTextureLevelParameteriv(cursorResourceTexture->glTexture, 0, GL_TEXTURE_WIDTH, &w);
-	glGetTextureLevelParameteriv(cursorResourceTexture->glTexture, 0, GL_TEXTURE_HEIGHT, &h);
+	// Use non-DSA functions for macOS compatibility (DSA requires OpenGL 4.5+)
+	glBindTexture(GL_TEXTURE_2D, cursorResourceTexture->glTexture);
+	glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w);
+	glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &h);
 
 	void* pixel_data = malloc(w*h*4);
 	memset(pixel_data, 0, w*h * 4);

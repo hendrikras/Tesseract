@@ -34,6 +34,5 @@ void main()
 	float u = flipX * (1 - uv0.x) + (1 - flipX) * uv0.x;
 	float v = flipY * (1 - uv0.y) + (1 - flipY) * uv0.y;
 
-	outColor = SRGBA(inputColor) * (hasDiffuse * SRGBA(texture2D(diffuseMap, vec2(u, v))) + (1 - hasDiffuse));
+	outColor = SRGBA(inputColor) * (hasDiffuse * SRGBA(texture(diffuseMap, vec2(u, v))) + (1 - hasDiffuse));
 }
-

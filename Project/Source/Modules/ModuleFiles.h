@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-constexpr char* extensions[] = {JPG_TEXTURE_EXTENSION, PNG_TEXTURE_EXTENSION, DDS_TEXTURE_EXTENSION, SCENE_EXTENSION, PREFAB_EXTENSION};
+constexpr const char* extensions[] = {JPG_TEXTURE_EXTENSION, PNG_TEXTURE_EXTENSION, DDS_TEXTURE_EXTENSION, SCENE_EXTENSION, PREFAB_EXTENSION};
 
 enum class AllowedExtensionsFlag {
 	ALL = 0,

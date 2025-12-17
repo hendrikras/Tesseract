@@ -125,7 +125,7 @@ void ComponentText::Load(JsonValue jComponent) {
 
 	textAlignment = jComponent[JSON_TAG_TEXT_ALIGNMENT];
 
-	text = jComponent[JSON_TAG_TEXT_VALUE];
+	text = static_cast<std::string>(jComponent[JSON_TAG_TEXT_VALUE]);
 
 	JsonValue jColor = jComponent[JSON_TAG_COLOR];
 	color.Set(jColor[0], jColor[1], jColor[2], jColor[3]);
@@ -148,8 +148,8 @@ void ComponentText::Draw(ComponentTransform2D* transform) {
 	glUseProgram(textUIProgram->program);
 
 	float4x4 model = transform->GetGlobalMatrix();
-	float4x4& proj = App->camera->GetProjectionMatrix();
-	float4x4& view = App->camera->GetViewMatrix();
+	float4x4 proj = App->camera->GetProjectionMatrix();
+	float4x4 view = App->camera->GetViewMatrix();
 
 	if (App->userInterface->IsUsing2D()) {
 		proj = float4x4::D3DOrthoProjLH(-1, 1, App->renderer->GetViewportSize().x, App->renderer->GetViewportSize().y); //near plane. far plane, screen width, screen height

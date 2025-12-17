@@ -204,8 +204,10 @@ void Trail::Draw() {
 		glUseProgram(trailProgram->program);
 
 		Frustum* frustum = App->camera->GetActiveCamera()->GetFrustum();
-		float4x4* proj = &App->camera->GetProjectionMatrix();
-		float4x4* view = &App->camera->GetViewMatrix();
+		float4x4 projMatrix = App->camera->GetProjectionMatrix();
+		float4x4 viewMatrix = App->camera->GetViewMatrix();
+		float4x4* proj = &projMatrix;
+		float4x4* view = &viewMatrix;
 		float4x4 model = float4x4::identity;
 
 		glActiveTexture(GL_TEXTURE0);

@@ -68,9 +68,9 @@ void PanelConfiguration::Update() {
 
 			// FPS Graph
 			char title[25];
-			sprintf_s(title, 25, "Framerate %.1f", logger->fpsLog[logger->fpsLogIndex]);
+			snprintf(title, 25, "Framerate %.1f", logger->fpsLog[logger->fpsLogIndex]);
 			ImGui::PlotHistogram("##framerate", &logger->fpsLog[0], FPS_LOG_SIZE, logger->fpsLogIndex, title, 0.0f, 100.0f, ImVec2(310, 100));
-			sprintf_s(title, 25, "Milliseconds %0.1f", logger->msLog[logger->fpsLogIndex]);
+			snprintf(title, 25, "Milliseconds %0.1f", logger->msLog[logger->fpsLogIndex]);
 			ImGui::PlotHistogram("##milliseconds", &logger->msLog[0], FPS_LOG_SIZE, logger->fpsLogIndex, title, 0.0f, 40.0f, ImVec2(310, 100));
 		}
 
@@ -203,14 +203,14 @@ void PanelConfiguration::Update() {
 				int currentDisplayModeIndex = App->window->GetCurrentDisplayMode();
 				const SDL_DisplayMode& currentDisplayMode = App->window->GetDisplayMode(currentDisplayModeIndex);
 				char currentDisplayModeLabel[40];
-				sprintf_s(currentDisplayModeLabel, " %i bpp\t%i x %i @ %iHz", SDL_BITSPERPIXEL(currentDisplayMode.format), currentDisplayMode.w, currentDisplayMode.h, currentDisplayMode.refresh_rate);
+				snprintf(currentDisplayModeLabel, 40, " %i bpp\t%i x %i @ %iHz", SDL_BITSPERPIXEL(currentDisplayMode.format), currentDisplayMode.w, currentDisplayMode.h, currentDisplayMode.refresh_rate);
 
 				if (ImGui::BeginCombo("Display Modes", currentDisplayModeLabel)) {
 					for (unsigned displayModeIndex = 0; displayModeIndex < App->window->GetNumDisplayModes(); ++displayModeIndex) {
 						const SDL_DisplayMode& displayMode = App->window->GetDisplayMode(currentDisplayModeIndex);
 						bool isSelected = (currentDisplayModeIndex == displayModeIndex);
 						char displayModeLabel[40];
-						sprintf_s(displayModeLabel, " %i bpp\t%i x %i @ %iHz", SDL_BITSPERPIXEL(displayMode.format), displayMode.w, displayMode.h, displayMode.refresh_rate);
+						snprintf(displayModeLabel, 40, " %i bpp\t%i x %i @ %iHz", SDL_BITSPERPIXEL(displayMode.format), displayMode.w, displayMode.h, displayMode.refresh_rate);
 
 						if (ImGui::Selectable(displayModeLabel, isSelected)) {
 							App->window->SetCurrentDisplayMode(displayModeIndex);

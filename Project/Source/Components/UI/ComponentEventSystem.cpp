@@ -106,7 +106,7 @@ void ComponentEventSystem::OnEditorUpdate() {
 
 	if (GetCurrentSelected()) {
 		ImGui::SameLine();
-		ImGui::TextColored(ImVec4(1.f, 1.f, 1.f, 1.f), GetCurrentSelected()->GetOwner().name.c_str());
+		ImGui::TextColored(ImVec4(1.f, 1.f, 1.f, 1.f), "%s", GetCurrentSelected()->GetOwner().name.c_str());
 	}
 
 	ImGui::GameObjectSlot("First selected object", &firstSelectedId);

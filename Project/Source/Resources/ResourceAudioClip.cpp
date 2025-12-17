@@ -9,6 +9,9 @@
 
 #include "AL/alext.h"
 #include <inttypes.h>
+#ifndef _WIN32
+#define __int64 long long
+#endif
 #include <sndfile.h>
 
 #include "rapidjson/error/en.h"
@@ -45,7 +48,7 @@ void ResourceAudioClip::Load() {
 	};
 
 	if (sfinfo.frames < 1 || sfinfo.frames > (sf_count_t)(INT_MAX / sizeof(short)) / sfinfo.channels) {
-		LOG("Bad sample count in %s (%" PRId64 ")", filePath, sfinfo.frames);
+		LOG("Bad sample count in %s (%" PRId64 ")", filePath.c_str(), sfinfo.frames);
 		return;
 	}
 
@@ -67,7 +70,7 @@ void ResourceAudioClip::Load() {
 	};
 	numFrames = sf_readf_short(sndfile, audioData, sfinfo.frames);
 	if (numFrames < 1) {
-		LOG("Failed to read samples in %s (%" PRId64 ")", filePath, numFrames);
+		LOG("Failed to read samples in %s (%" PRId64 ")", filePath.c_str(), numFrames);
 		return;
 	}
 	size = (ALsizei)(numFrames * sfinfo.channels) * (ALsizei) sizeof(short);

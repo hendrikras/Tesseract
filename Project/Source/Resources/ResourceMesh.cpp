@@ -58,7 +58,7 @@ void ResourceMesh::Load() {
 
 		char* name = (char*) malloc((lengthName + 1) * sizeof(char));
 
-		memcpy_s(name, lengthName * sizeof(char), cursor, lengthName * sizeof(char));
+		memcpy(name, cursor, lengthName * sizeof(char));
 		cursor += FILENAME_MAX * sizeof(char);
 
 		name[lengthName] = '\0';

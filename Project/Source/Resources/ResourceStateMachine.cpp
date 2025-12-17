@@ -199,7 +199,7 @@ void ResourceStateMachine::OnEditorUpdate() {
 	}
 	/*
 	char nameStateMachine[100];
-	sprintf_s(nameClip, 100, "%s", name.c_str());
+	snprintf(nameClip, 100, "%s", name.c_str());
 	if (ImGui::InputText("##clip_name", nameClip, 100)) {
 		name = nameClip;
 	}*/

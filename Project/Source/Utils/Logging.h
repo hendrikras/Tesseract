@@ -8,7 +8,7 @@
 
 #define __FILENAME__ (strrchr(__FILE__, '\\') ? strrchr(__FILE__, '\\') + 1 : __FILE__)
 
-#define LOG(format, ...) logger->Log(__FILENAME__, __LINE__, format, __VA_ARGS__);
+#define LOG(format, ...) logger->Log(__FILENAME__, __LINE__, format, ##__VA_ARGS__);
 
 #define FPS_LOG_SIZE 100
 

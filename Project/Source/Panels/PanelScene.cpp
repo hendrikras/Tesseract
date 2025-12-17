@@ -222,9 +222,9 @@ void PanelScene::Update() {
 			}
 			if (ImGui::BeginPopup("Stats")) {
 				char fps[10];
-				sprintf_s(fps, 10, "%.1f", logger->fpsLog[logger->fpsLogIndex]);
+				snprintf(fps, 10, "%.1f", logger->fpsLog[logger->fpsLogIndex]);
 				char ms[10];
-				sprintf_s(ms, 10, "%.1f", logger->msLog[logger->fpsLogIndex]);
+				snprintf(ms, 10, "%.1f", logger->msLog[logger->fpsLogIndex]);
 
 				int triangles = App->scene->scene->GetTotalTriangles();
 
@@ -240,7 +240,7 @@ void PanelScene::Update() {
 				ImGui::Text("Number: ");
 				ImGui::SameLine();
 				char trianglesChar[10];
-				sprintf_s(trianglesChar, 10, "%d", triangles);
+				snprintf(trianglesChar, 10, "%d", triangles);
 				ImGui::TextColored(App->editor->textColor, trianglesChar);
 
 				ImGui::EndPopup();

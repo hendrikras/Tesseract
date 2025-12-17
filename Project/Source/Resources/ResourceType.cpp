@@ -77,7 +77,7 @@ ResourceType GetResourceTypeFromName(const char* name) {
 	} else if (strcmp(name, "NavMesh") == 0) {
 		return ResourceType::NAVMESH;
 	} else {
-		LOG("No resource of name %s exists.", (unsigned) name);
+		LOG("No resource of name %s exists.", name);
 		assert(false); // ERROR: Invalid name
 		return ResourceType::UNKNOWN;
 	}

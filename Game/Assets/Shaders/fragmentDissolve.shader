@@ -93,7 +93,7 @@ vec4 Dissolve(vec4 finalColor, vec2 tiledUV) {
 
     float noiseValue = 0.0;
     if (hasDissolveNoiseMap == 1) {
-        noiseValue = texture2D(dissolveNoiseMap, tiledUV).r;
+        noiseValue = texture(dissolveNoiseMap, tiledUV).r;
     } else {
         vec2 transformedUV = (tiledUV * dissolveScale) + dissolveOffset;
         noiseValue = SimplexNoise(transformedUV) * .5 + .5;
@@ -117,7 +117,7 @@ bool MustDissolve(vec2 tiledUV) {
 
     float noiseValue = 0.0;
     if (hasDissolveNoiseMap == 1) {
-        noiseValue = texture2D(dissolveNoiseMap, tiledUV).r;
+        noiseValue = texture(dissolveNoiseMap, tiledUV).r;
     } else {
         vec2 transformedUV = (tiledUV * dissolveScale) + dissolveOffset;
         noiseValue = SimplexNoise(transformedUV) * .5 + .5;
